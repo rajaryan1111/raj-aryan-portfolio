@@ -32,6 +32,10 @@ Run `npm test` to execute the portfolio content and asset checks.
 - `public/projects/` — committed project screenshots used in the portfolio.
 - `public/resume.html` — printable resume page; use the browser's Print / Save PDF action to export it.
 
+## Latest project demonstration
+
+**[SeriesWeave Ultimate](https://seriesweave-ultimate.vercel.app/)** — an evidence-grounded statistical revision workbench. The hosted Python API computes 44 comparisons across 10 official series, with source inspection, review and export. AI investigation traces are recorded; live pretrained inference is local and supervised. See the [public deployment source and operating notes](https://github.com/rajaryan1111/seriesweave/tree/deployment/ultimate-public).
+
 ## Featured work
 
 - **VendorProof AI** — a full-stack supplier-document verification workflow with OCR/PDF extraction, deterministic checks, evidence provenance, and human review. The core application implementation is complete and its frontend is deployed. Hosted supplier intake remains disabled until the Render parser-isolation check passes; production supplier onboarding is not currently available.
