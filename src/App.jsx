@@ -1,61 +1,29 @@
-import { useEffect } from 'react'
-import Nav from './components/Nav'
-import Hero from './components/Hero'
-import Projects from './components/Projects'
-import CaseStudies from './components/CaseStudies'
-import Skills from './components/Skills'
-import About from './components/About'
-import Approach from './components/Approach'
-import OtherWork from './components/OtherWork'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
+import { useState } from 'react'
+import { profile } from './data/profile'
 
-/** Lightweight scroll reveal — a few lines of IntersectionObserver instead of an animation library. */
-function useReveal() {
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const targets = document.querySelectorAll('.section > .shell > *')
-    targets.forEach((el) => el.classList.add('reveal'))
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.04 },
-    )
-
-    targets.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
-}
-
-export default function App() {
-  useReveal()
-
-  return (
-    <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <Nav />
-      <main id="main">
-        <Hero />
-        <Projects />
-        <CaseStudies />
-        <Skills />
-        <About />
-        <Approach />
-        <OtherWork />
-        <Contact />
-      </main>
-      <Footer />
-    </>
-  )
+const gh = 'https://github.com/rajaryan1111/'
+const work = [
+  { name:'AEGIS', kind:'Reliability', title:'AI reliability intelligence', description:'Investigates latency incidents using telemetry, evidence-backed ranking and separately authorized recovery.', stack:'Python / OpenTelemetry / Prometheus / BM25', repo:gh+'aegis-ai-reliability', evidence:gh+'aegis-ai-reliability/blob/main/research/experiments/completion/RESULTS.md', demo:gh+'aegis-ai-reliability/blob/main/docs/PROTECTED_REPLAY.md', demoLabel:'Protected walkthrough', metric:'108/110 correct first decisions', note:'Offline controlled experiment; prior rule 83/110. Two weak queue cases remain unresolved. Not production accuracy.', flow:'Telemetry → diagnosis → evidence → approval → verification', tags:['Backend','AI'] },
+  { name:'VendorProof AI', kind:'Document intelligence', title:'Evidence-first supplier review', description:'Tenant-scoped document processing, asynchronous PostgreSQL workers, OCR and evidence-linked human review.', stack:'FastAPI / PostgreSQL / React / TypeScript / Tesseract', repo:gh+'vendorproof-ai/tree/60353cfbd4729e9cccd959f32d0828dd91c9e787', demo:'https://vendorproof-ai-frontend.vercel.app/demo', note:'Public fictional demo; production supplier onboarding is not claimed.', flow:'PDF → worker → extraction → checks → human review', tags:['Backend','AI'] },
+  { name:'IS Copilot', kind:'Retrieval', title:'Procurement standards intelligence', description:'Multilingual standards discovery with explainable ranking, evidence and relationship-aware recommendations.', stack:'React / TypeScript / Retrieval', repo:gh+'indian-standards-procurement-ai', demo:'https://indian-standards-procurement-ai.vercel.app/', note:'Demo dataset; recommendations require official-source verification.', image:'/projects/is-copilot/dashboard.webp', flow:'Requirement → retrieval → ranking → evidence', tags:['AI'] },
+  { name:'GraphOne', kind:'Data engineering', title:'Asynchronous intelligence ingestion', description:'Multi-source ingestion with retries, worker pools, entity resolution and idempotent persistence.', stack:'Python / SQL / Async workers', repo:gh+'graphone-intelligence-pipeline', metric:'452 tests documented', note:'Referenced repository checkpoint; final export and audit phases remain open.', flow:'Discovery → extraction → validation → persistence', tags:['Backend'] },
+  { name:'H₂S Exposure Estimation', kind:'Machine learning', title:'Colorimetric exposure estimation', description:'Software research prototype for image-based cumulative exposure regression and a FastAPI workflow.', stack:'Python / OpenCV / scikit-learn / FastAPI', repo:gh+'SIH-H2S-Dosimeter', note:'Synthetic evaluation data only; physical validation pending; not safety-certified.', flow:'Image → color correction → regression → history', tags:['AI','Backend'] },
+  { name:'AI Career Agent', kind:'Desktop software', title:'Local-first application tracking', description:'Three-valued eligibility, SQLite persistence, duplicate prevention and guarded application state transitions.', stack:'Python / SQLite / Tkinter', repo:gh+'ai-career-agent', note:'Desktop alpha with manual entry; automated discovery and submission are not implemented.', flow:'Listing → eligibility → shortlist → evidence-backed tracking', tags:['Backend'] },
+]
+function External({href,children}) { return <a href={href} target="_blank" rel="noopener noreferrer">{children} ↗</a> }
+export default function App(){
+ const [filter,setFilter]=useState('All')
+ const shown=work.filter(p=>filter==='All'||p.tags.includes(filter))
+ return <div className="minimal">
+  <a className="skip-link" href="#main">Skip to content</a>
+  <header className="min-nav"><div className="min-shell min-nav-inner"><a className="min-brand" href="#main">Raj Aryan<span>.</span></a><nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav></div></header>
+  <main id="main" className="min-shell">
+   <section className="min-hero"><p className="min-kicker">Bengaluru, India · Open to paid internships</p><h1>Building reliable software<br className="min-break"/> and applied AI.</h1><p className="min-intro">I'm Raj, a third-year engineering student. I build backend systems, retrieval workflows and AI applications with an emphasis on evidence, testing and safe failure handling.</p><div className="min-links"><a className="min-primary" href="#work">Explore projects ↓</a><External href={profile.github}>GitHub</External><External href={profile.linkedin}>LinkedIn</External></div></section>
+   <section id="work" className="min-section"><div className="min-heading"><div><p className="min-kicker">01 / Selected work</p><h2>Projects</h2></div><div className="min-filters" role="group" aria-label="Filter projects">{['All','Backend','AI'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div></div>
+   <p className="min-muted" aria-live="polite">{shown.length} projects · Source, evidence and limitations</p>
+   <div className="min-projects">{shown.map(p=><article key={p.name} className="min-project"><div className="min-project-meta"><span>{String(work.indexOf(p)+1).padStart(2,'0')}</span><span>{p.kind}</span></div><div className="min-project-main"><h3>{p.name}</h3><p className="min-subtitle">{p.title}</p><p>{p.description}</p><p className="min-stack">{p.stack}</p>{p.metric&&<p className="min-metric">{p.metric}</p>}<div className="min-links"><External href={p.repo}>Source code</External>{p.demo&&<External href={p.demo}>{p.demoLabel||'Live demo'}</External>}{p.evidence&&<External href={p.evidence}>Evaluation</External>}</div><details><summary>Architecture & limitations</summary><p className="min-flow">{p.flow}</p><p>{p.note}</p>{p.image&&<img src={p.image} alt="IS Copilot application dashboard" loading="lazy"/>}</details></div></article>)}</div></section>
+   <section id="about" className="min-section"><p className="min-kicker">02 / Background</p><h2>About & skills</h2><div className="min-about"><div><h3>Education</h3><p>Dayananda Sagar College of Engineering</p><p>B.E. Electronics and Telecommunication Engineering · 2024–2028</p><h3>Experience</h3><p>Co-founder & CTO, <External href="https://limenod.com">Limenod</External> · Student collaboration platform.</p><p>Vertex technical team · Departmental website and digital initiatives.</p></div><div><h3>Engineering toolkit</h3><p>Python, TypeScript, SQL · FastAPI, PostgreSQL, SQLite · React · scikit-learn, OCR, BM25 · OpenTelemetry, Prometheus, pytest, GitHub Actions.</p><h3>Recognition</h3><p>Software Hackathon — 2nd place. Maker Blitz 2025 — 3rd of 40+ teams (Team Arcis).</p></div></div></section>
+   <section id="contact" className="min-section"><p className="min-kicker">03 / Contact</p><h2>Let's work together.</h2><p className="min-intro">Interested in backend, software engineering, applied AI and reliability internships.</p><div className="min-links"><a className="min-primary" href={'mailto:'+profile.email}>Email me</a><External href={profile.linkedin}>LinkedIn</External><External href={profile.github}>GitHub</External></div></section>
+  </main><footer className="min-shell min-footer">Raj Aryan · Built around evidence, not hype. <a href="#main">Back to top ↑</a></footer>
+ </div>
 }

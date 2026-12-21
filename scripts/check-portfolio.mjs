@@ -11,6 +11,7 @@ const htmlPath = join(root, 'index.html')
 const projects = readFileSync(projectsPath, 'utf8')
 const vendorproof = readFileSync(vendorproofPath, 'utf8')
 const cards = readFileSync(projectCardsPath, 'utf8')
+const app = readFileSync(join(root, 'src/App.jsx'), 'utf8')
 const resume = readFileSync(resumePath, 'utf8')
 const html = readFileSync(htmlPath, 'utf8')
 const failures = []
@@ -44,7 +45,10 @@ check(
   /synthetic-data results only[\s\S]*?not safety-certified/i.test(resume),
   'Resume must disclose that H2S metrics are synthetic-data results and the prototype is not safety-certified',
 )
-check(/name="theme-color"\s+content="#000000"/i.test(html), 'Browser theme color should match the black portfolio theme')
+check(/name="theme-color"\s+content="#faf9f6"/i.test(html), 'Browser theme color should match the minimalist portfolio')
+for (const name of ['AEGIS','VendorProof AI','IS Copilot','GraphOne','H₂S Exposure Estimation','AI Career Agent']) check(app.includes(name), `Missing featured project: ${name}`)
+check(app.includes('not safety-certified') && app.includes('Offline controlled experiment'), 'Missing evaluation limitations')
+check(app.includes('aria-pressed') && app.includes('aria-live'), 'Missing accessible project filters')
 check(cards.includes('{project.disclaimer && <p className="pcard__note">'), 'Project cards should show limitations/disclaimers where supplied')
 
 if (failures.length) {
