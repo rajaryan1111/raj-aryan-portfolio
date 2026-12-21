@@ -1,5 +1,8 @@
 # Raj Aryan — AI/ML Engineering Portfolio
 
+**[Open the live portfolio](https://raj-aryan-portfolio-nine.vercel.app/)**.
+
+
 A responsive portfolio built with React and Vite. It presents selected AI/ML, retrieval, agent, computer-vision, and full-stack projects, with implementation notes and links to source repositories.
 
 ## Run locally
