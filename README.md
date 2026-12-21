@@ -39,16 +39,18 @@ Run `npm test` to execute the portfolio content and asset checks.
 
 **[SeriesWeave Ultimate](https://seriesweave-ultimate.vercel.app/)** — an evidence-grounded statistical revision workbench. The hosted Python API computes 44 comparisons across 10 official series, with source inspection, review and export. AI investigation traces are recorded; live pretrained inference is local and supervised. See the [public deployment source and operating notes](https://github.com/rajaryan1111/seriesweave/tree/deployment/ultimate-public).
 
-## Featured work
+## Selected work
 
-- **VendorProof AI** — a full-stack supplier-document verification workflow with OCR/PDF extraction, deterministic checks, evidence provenance, and human review. The core application implementation is complete and its frontend is deployed. Hosted supplier intake remains disabled until the Render parser-isolation check passes; production supplier onboarding is not currently available.
-- **IS Copilot** — a demonstration tool for finding relevant Indian Standards from procurement requirements. Its data is a labelled demo dataset; it is not an official BIS service, and results must be checked against official sources.
-- **AI Career Agent** — an early, local-first desktop alpha for eligibility checks and application tracking. It is not an automated job-application bot; live discovery and application submission are not implemented.
-- **Jarvis** — a personal macOS-oriented voice and vision assistant; it is not packaged for general distribution.
-- **H₂S Exposure Dosimeter** — a hackathon prototype whose ML evaluation uses synthetic data and which is not safety-certified.
-- **Fake-ID Screening** — a prototype that surfaces signals for human review, not a legal determination.
+The public portfolio displays exactly six projects in a monochrome, responsive layout with persistent light/dark mode and expandable engineering details.
 
-The project case studies describe known limitations and distinguish prototypes from production systems. Check each linked repository for its current implementation and setup instructions.
+- **SeriesWeave Ultimate** — [public workbench](https://seriesweave-ultimate.vercel.app/); live deterministic statistical calculations and recorded AI investigations.
+- **AEGIS AI Reliability** — incident investigation and evidence review; the hosted replay requires authorization.
+- **VendorProof AI** — [public coverage demo](https://vendorproof-ai-frontend.vercel.app/coverage.html); hosted supplier intake remains disabled.
+- **IS Copilot** — [demo](https://indian-standards-procurement-ai.vercel.app/) with a labelled demo dataset; recommendations require checking against official sources.
+- **Jarvis** — local macOS voice and vision assistant.
+- **H₂S Exposure Dosimeter** — [team frontend](https://sih-h2s-dosimeter.vercel.app/); synthetic evaluation only, not safety-certified.
+
+`src/data/selected.js` is the single selected-project list used by the homepage. The printable résumé lists the same six projects. Existing unselected project records remain in source history/data but are not rendered.
 
 ## Accessibility and motion
 

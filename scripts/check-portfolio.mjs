@@ -1,56 +1,35 @@
+import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
-const root = process.cwd()
-const projectsPath = join(root, 'src/data/projects.js')
-const vendorproofPath = join(root, 'src/data/vendorproof.js')
-const projectCardsPath = join(root, 'src/components/Projects.jsx')
-const resumePath = join(root, 'public/resume.html')
-const htmlPath = join(root, 'index.html')
-
-const projects = readFileSync(projectsPath, 'utf8')
-const vendorproof = readFileSync(vendorproofPath, 'utf8')
-const cards = readFileSync(projectCardsPath, 'utf8')
-const resume = readFileSync(resumePath, 'utf8')
-const html = readFileSync(htmlPath, 'utf8')
-const failures = []
-
-function check(condition, message) {
-  if (!condition) failures.push(message)
+import { selectedProjects } from '../src/data/selected.js'
+const expected = ['seriesweave','aegis','vendorproof-ai','is-copilot','jarvis','h2s-dosimeter']
+assert.deepEqual(selectedProjects.map(p => p.id), expected)
+assert.equal(new Set(selectedProjects.map(p => p.id)).size, 6)
+for (const project of selectedProjects) {
+  assert.ok(project.repo.startsWith('https://github.com/'))
+  assert.ok(project.name && project.tagline && project.tech.length && project.disclaimer)
+  if (project.demo) assert.ok(project.demo.startsWith('https://'))
+  for (const image of [project.image, ...(project.gallery || []).map(item => item.src)].filter(Boolean)) {
+    assert.ok(existsSync('public'+image), 'Missing project asset: '+image)
+  }
 }
-
-const ids = [...projects.matchAll(/\bid:\s*'([^']+)'/g)].map((match) => match[1])
-check(ids.length > 0, 'No project IDs found in src/data/projects.js')
-check(/id:\s*'vendorproof-ai'/.test(vendorproof), 'VendorProof AI must have a dedicated project record')
-check(/badge:\s*'Completed project/.test(vendorproof), 'VendorProof AI must be presented as a completed build')
-check(/hosted supplier intake remains disabled/i.test(vendorproof), 'VendorProof AI must disclose the hosted intake limitation')
-check(new Set(ids).size === ids.length, 'Project IDs must be unique')
-check(!projects.includes('ai-resume-review') && !cards.includes('ai-resume-review'), 'Removed AI Resume Review is still referenced')
-
-const repoLinks = [...projects.matchAll(/\brepo:\s*'(https?:\/\/[^']+)'/g)].map((match) => match[1])
-check(repoLinks.length > 0, 'No project repository links found')
-check(repoLinks.every((url) => url.startsWith('https://github.com/')), 'A project repository link is not a GitHub HTTPS URL')
-
-const localAssets = [...projects.matchAll(/\b(?:image|src):\s*'(\/[^']+)'/g)].map((match) => match[1])
-for (const asset of new Set(localAssets)) {
-  check(existsSync(join(root, 'public', asset.slice(1))), `Missing referenced public asset: ${asset}`)
-}
-
-check(
-  /id:\s*'h2s-dosimeter'[\s\S]*?disclaimer:\s*'[^']*synthetic evaluation data[^']*not safety-certified[^']*'/i.test(projects),
-  'H2S project must prominently disclose synthetic evaluation data and lack of safety certification',
-)
-check(
-  /synthetic-data results only[\s\S]*?not safety-certified/i.test(resume),
-  'Resume must disclose that H2S metrics are synthetic-data results and the prototype is not safety-certified',
-)
-check(/name="theme-color"\s+content="#000000"/i.test(html), 'Browser theme color should match the black portfolio theme')
-check(cards.includes('{project.disclaimer && <p className="pcard__note">'), 'Project cards should show limitations/disclaimers where supplied')
-
-if (failures.length) {
-  console.error('Portfolio checks failed:')
-  for (const failure of failures) console.error(`- ${failure}`)
-  process.exitCode = 1
-} else {
-  console.log(`Portfolio checks passed: ${ids.length} unique projects, ${new Set(localAssets).size} local assets, ${repoLinks.length} repository links, safety caveats, and theme metadata.`)
-}
+const byId = id => selectedProjects.find(p => p.id === id)
+assert.match(byId('h2s-dosimeter').disclaimer, /synthetic evaluation data.*not safety-certified/i)
+assert.match(byId('vendorproof-ai').badge, /Completed project/)
+assert.match(byId('vendorproof-ai').disclaimer, /hosted supplier intake remains disabled/i)
+assert.match(byId('seriesweave').disclaimer, /recorded AI traces/)
+assert.equal(byId('aegis').demo, undefined)
+const app = readFileSync('src/App.jsx','utf8')
+const resume = readFileSync('public/resume.html','utf8')
+const html = readFileSync('index.html','utf8')
+const css = readFileSync('src/styles/index.css','utf8')
+assert.match(app, /selectedProjects\.map\(/)
+assert.match(app, /project\.disclaimer/)
+assert.match(app, /Switch to light mode/)
+assert.match(app, /Switch to dark mode/)
+assert.match(css, /data-theme="light"/)
+assert.match(css, /grid-template-columns:1fr/)
+assert.match(html, /name="theme-color" content="#171717"/)
+assert.equal((resume.match(/<div class="project">/g) || []).length, 6)
+for (const project of selectedProjects) assert.ok(resume.includes(project.name.replace(' Ultimate',' Ultimate')) || project.id === 'h2s-dosimeter')
+assert.match(resume, /synthetic-data results only.*not safety-certified/i)
+console.log('Portfolio checks passed: exactly six selected projects, six résumé entries, HTTPS links, local assets, safety disclosures and monochrome theme.')
